@@ -1,9 +1,12 @@
 import ReactDOM from "react-dom/client";
 import TimelineEvent from "./components/TimelineEvent/TimelineEvent";
+import { TimelineEventProvider } from "./providers/TimelineEventProvider";
 
 function App() {
   return (
-  <TimelineEvent />
+    <TimelineEventProvider>
+      <TimelineEvent />
+    </TimelineEventProvider>
   );
 }
 

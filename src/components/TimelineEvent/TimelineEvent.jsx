@@ -1,17 +1,27 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Container, Header } from "./TimelineEvent.style";
 import { Box, IconButton } from "@mui/material";
 import { LuCalendarClock, LuZoomIn, LuZoomOut } from "react-icons/lu";
 import assignLanes from "../../common/utils/assignLanes";
-import timelineItems from "../../timelineItems";
 import systemColors from "../../constants/systemColors";
-import { daysBetween, generateMonthlyTicks, getDateRange } from "../../common/utils/date";
+import {
+  daysBetween,
+  generateMonthlyTicks,
+  getDateRange,
+} from "../../common/utils/date";
 import TimelineLane from "./components/TimelineLane/TimelineLane";
 import TimelineHeader from "./components/TimelineHeader/TimelineHeader";
 
+import { TimelineEventContext } from "../../providers/TimelineEventProvider";
+
 const TimelineEvent = () => {
-  const lanes = assignLanes(timelineItems);
-  const allItems = timelineItems;
+  const { items: timelineItems } = useContext(TimelineEventContext) || {
+    items: [],
+  };
+
+  const allItems = timelineItems.length ? timelineItems : [];
+
+  const lanes = assignLanes(allItems);
   const [timelineStart, timelineEnd] = getDateRange(allItems);
   const totalDays = daysBetween(timelineStart, timelineEnd);
   const timelineDurationDays = totalDays;
@@ -37,10 +47,20 @@ const TimelineEvent = () => {
         <LuCalendarClock size={28} />
         Timeline
         <Box sx={{ marginLeft: "auto", display: "flex", gap: 1 }}>
-          <IconButton aria-label="Zoom out" size="small" onClick={zoomOut} disabled={scale <= 0.5}>
+          <IconButton
+            aria-label="Zoom out"
+            size="small"
+            onClick={zoomOut}
+            disabled={scale <= 0.5}
+          >
             <LuZoomOut />
           </IconButton>
-          <IconButton aria-label="Zoom in" size="small" onClick={zoomIn} disabled={scale >= 3}>
+          <IconButton
+            aria-label="Zoom in"
+            size="small"
+            onClick={zoomIn}
+            disabled={scale >= 3}
+          >
             <LuZoomIn />
           </IconButton>
         </Box>
@@ -51,7 +71,9 @@ const TimelineEvent = () => {
           transform: `scale(${scale})`,
           transformOrigin: "top left",
           width: `calc(100% / ${scale})`,
-          transition: "width 0.3s ease, transform 0.3s ease",
+          transition: "transform 0.3s ease, width 0.3s ease",
+
+          overflowX: "hidden",
         }}
       >
         <TimelineHeader monthlyTicks={monthlyTicks} />

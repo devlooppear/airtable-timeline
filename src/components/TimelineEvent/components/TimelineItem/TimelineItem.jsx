@@ -1,7 +1,12 @@
-import { Box, Typography } from "@mui/material";
-import { useState, useRef, useEffect } from "react";
-import systemColors from "../../../../constants/systemColors";
+import { useState, useRef, useEffect, useContext } from "react";
+import {
+  ItemBox,
+  ItemName,
+  ItemDates,
+  ItemNameInput,
+} from "./TimelineItem.style";
 import { getPositionPercent, parseDate } from "../../../../common/utils/date";
+import { TimelineEventContext } from "../../../../providers/TimelineEventProvider";
 
 const TimelineItem = ({
   item,
@@ -9,9 +14,15 @@ const TimelineItem = ({
   timelineDurationDays,
   prevEndPercent,
 }) => {
+  const { updateItem } = useContext(TimelineEventContext);
+
   const [hovered, setHovered] = useState(false);
   const [expandLeft, setExpandLeft] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState(item.name);
+
   const boxRef = useRef(null);
+  const inputRef = useRef(null);
 
   const itemStartPercent = getPositionPercent(
     parseDate(item.start),
@@ -46,64 +57,68 @@ const TimelineItem = ({
     }
   }, [hovered]);
 
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  const saveName = () => {
+    setIsEditing(false);
+    if (name.trim() === "") {
+      setName(item.name);
+    } else if (name !== item.name) {
+      updateItem({ ...item, name: name.trim() });
+    }
+  };
+
+  const cancelEdit = () => {
+    setName(item.name);
+    setIsEditing(false);
+  };
+
   return (
-    <Box
+    <ItemBox
       key={item.id}
       ref={boxRef}
+      hovered={hovered}
+      expandLeft={expandLeft}
+      marginLeft={marginLeftPercent}
+      hoverWidth={hoverWidthPercent}
+      baseWidth={baseWidthPercent}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onDoubleClick={() => setIsEditing(true)}
       sx={{
-        flexShrink: 0,
-        width: hovered ? `${hoverWidthPercent}%` : `${baseWidthPercent - 1}%`,
-        bgcolor: systemColors.WHITE,
-        border: `1px solid ${systemColors.GREY[300]}`,
-        borderRadius: 1.5,
-        boxShadow: hovered ? 6 : 1,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        cursor: "pointer",
-        overflow: "hidden",
-        textAlign: "center",
-        whiteSpace: hovered ? "normal" : "nowrap",
-        textOverflow: "ellipsis",
-        minHeight: 60,
-        userSelect: "none",
-        boxSizing: "border-box",
-
-        position: hovered ? "relative" : "relative",
-        zIndex: hovered ? 1300 : "auto",
-
-        ml: hovered
-          ? expandLeft
-            ? `calc(${marginLeftPercent}% - ${
-                hoverWidthPercent - baseWidthPercent
-              }%)`
-            : `${marginLeftPercent}%`
-          : `${marginLeftPercent}%`,
-
-        transition:
-          "width 0.3s ease, box-shadow 0.3s ease, margin-left 0.3s ease",
+        cursor: isEditing ? "text" : "pointer",
+        userSelect: isEditing ? "text" : "none",
       }}
     >
-      <Typography
-        variant="subtitle2"
-        fontWeight="600"
-        noWrap={!hovered}
-        sx={{ transition: "all 0.3s ease" }}
-      >
-        {item.name}
-      </Typography>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        noWrap={!hovered}
-        sx={{ transition: "all 0.3s ease" }}
-      >
-        {item.start} → {item.end}
-      </Typography>
-    </Box>
+      {isEditing ? (
+        <ItemNameInput
+          inputRef={inputRef}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={saveName}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") saveName();
+            if (e.key === "Escape") cancelEdit();
+          }}
+          variant="standard"
+          fullWidth
+        />
+      ) : (
+        <>
+          <ItemName variant="subtitle2" hovered={hovered}>
+            {name}
+          </ItemName>
+          <ItemDates variant="caption" hovered={hovered}>
+            {item.start} → {item.end}
+          </ItemDates>
+        </>
+      )}
+    </ItemBox>
   );
 };
 
