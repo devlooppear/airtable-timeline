@@ -5,7 +5,7 @@ import systemColors from "../../constants/systemColors";
 export const Container = styled(Box)(({ theme }) => ({
   minHeight: "100vh",
   padding: theme.spacing(3),
-  background: `linear-gradient(180deg, #ffffff, #7ac675, #7b9579)`,
+  background: `linear-gradient(180deg, ${systemColors.PURPLE[50]}, ${systemColors.PURPLE[100]}, ${systemColors.PURPLE[200]})`,
 }));
 
 export const Header = styled(Typography)(({ theme }) => ({

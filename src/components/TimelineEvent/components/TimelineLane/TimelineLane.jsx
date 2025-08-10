@@ -13,7 +13,7 @@ const TimelineLane = ({ lane, timelineStart, timelineDurationDays }) => {
       sx={{
         display: "flex",
         height: 80,
-        bgcolor: systemColors.GREEN[50],
+        bgcolor: systemColors.PURPLE[50],
         borderRadius: 2,
         px: 1,
         width: "100%",

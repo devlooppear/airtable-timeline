@@ -3,10 +3,14 @@ import { Box } from "@mui/material";
 import assignLanes from "../../common/utils/assignLanes";
 import timelineItems from "../../timelineItems";
 import systemColors from "../../constants/systemColors";
-import { daysBetween, generateMonthlyTicks, getDateRange } from "../../common/utils/date";
+import {
+  daysBetween,
+  generateMonthlyTicks,
+  getDateRange,
+} from "../../common/utils/date";
 import TimelineLane from "./components/TimelineLane/TimelineLane";
 import TimelineHeader from "./components/TimelineHeader/TimelineHeader";
-
+import { LuCalendarClock } from "react-icons/lu";
 
 const TimelineEvent = () => {
   const lanes = assignLanes(timelineItems);
@@ -17,7 +21,17 @@ const TimelineEvent = () => {
 
   return (
     <Container>
-      <Header variant="h4" gutterBottom>
+      <Header
+        variant="h4"
+        gutterBottom
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          color: systemColors.PURPLE[800],
+        }}
+      >
+        <LuCalendarClock size={28} />
         Timeline
       </Header>
 
