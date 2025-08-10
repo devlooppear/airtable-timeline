@@ -1,23 +1,26 @@
+import { useState } from "react";
 import { Container, Header } from "./TimelineEvent.style";
-import { Box } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
+import { LuCalendarClock, LuZoomIn, LuZoomOut } from "react-icons/lu";
 import assignLanes from "../../common/utils/assignLanes";
 import timelineItems from "../../timelineItems";
 import systemColors from "../../constants/systemColors";
-import {
-  daysBetween,
-  generateMonthlyTicks,
-  getDateRange,
-} from "../../common/utils/date";
+import { daysBetween, generateMonthlyTicks, getDateRange } from "../../common/utils/date";
 import TimelineLane from "./components/TimelineLane/TimelineLane";
 import TimelineHeader from "./components/TimelineHeader/TimelineHeader";
-import { LuCalendarClock } from "react-icons/lu";
 
 const TimelineEvent = () => {
   const lanes = assignLanes(timelineItems);
   const allItems = timelineItems;
   const [timelineStart, timelineEnd] = getDateRange(allItems);
-  const timelineDurationDays = daysBetween(timelineStart, timelineEnd);
+  const totalDays = daysBetween(timelineStart, timelineEnd);
+  const timelineDurationDays = totalDays;
   const monthlyTicks = generateMonthlyTicks(timelineStart, timelineEnd);
+
+  const [scale, setScale] = useState(1);
+
+  const zoomIn = () => setScale((s) => Math.min(s + 0.25, 3));
+  const zoomOut = () => setScale((s) => Math.max(s - 0.25, 0.5));
 
   return (
     <Container>
@@ -33,27 +36,44 @@ const TimelineEvent = () => {
       >
         <LuCalendarClock size={28} />
         Timeline
+        <Box sx={{ marginLeft: "auto", display: "flex", gap: 1 }}>
+          <IconButton aria-label="Zoom out" size="small" onClick={zoomOut} disabled={scale <= 0.5}>
+            <LuZoomOut />
+          </IconButton>
+          <IconButton aria-label="Zoom in" size="small" onClick={zoomIn} disabled={scale >= 3}>
+            <LuZoomIn />
+          </IconButton>
+        </Box>
       </Header>
-
-      <TimelineHeader monthlyTicks={monthlyTicks} />
 
       <Box
         sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 3,
-          width: "100%",
-          mb: 1,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+          width: `calc(100% / ${scale})`,
+          transition: "width 0.3s ease, transform 0.3s ease",
         }}
       >
-        {lanes.map((lane, idx) => (
-          <TimelineLane
-            key={idx}
-            lane={lane}
-            timelineStart={timelineStart}
-            timelineDurationDays={timelineDurationDays}
-          />
-        ))}
+        <TimelineHeader monthlyTicks={monthlyTicks} />
+
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+            width: "100%",
+            mb: 1,
+          }}
+        >
+          {lanes.map((lane, idx) => (
+            <TimelineLane
+              key={idx}
+              lane={lane}
+              timelineStart={timelineStart}
+              timelineDurationDays={timelineDurationDays}
+            />
+          ))}
+        </Box>
       </Box>
     </Container>
   );
