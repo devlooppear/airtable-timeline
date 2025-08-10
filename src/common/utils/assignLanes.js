@@ -1,27 +1,28 @@
-/**
- * Takes an array of items and assigns them to lanes based on start/end dates.
- * @returns an array of arrays containing items.
- */
-const assignLanes = (items) => {
+const assignLanes = (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) return [];
+
   try {
-    const sortedItems = items.slice().sort((a, b) =>
-      new Date(a.start) - new Date(b.start)
+    const validItems = items.filter(
+      (item) =>
+        item &&
+        item.start &&
+        item.end &&
+        !isNaN(new Date(item.start)) &&
+        !isNaN(new Date(item.end))
     );
+
+    validItems.sort((a, b) => new Date(a.start) - new Date(b.start));
+
     const lanes = [];
 
-    const assignItemToLane = (item) => {
-      for (const lane of lanes) {
-        if (new Date(lane[lane.length - 1].end) < new Date(item.start)) {
-          lane.push(item);
-          return;
-        }
-      }
-      lanes.push([item]);
-    };
+    validItems.forEach((item) => {
+      const lane = lanes.find(
+        (lane) => new Date(lane[lane.length - 1].end) < new Date(item.start)
+      );
 
-    for (const item of sortedItems) {
-      assignItemToLane(item);
-    }
+      if (lane) lane.push(item);
+      else lanes.push([item]);
+    });
 
     return lanes;
   } catch (error) {

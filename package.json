@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Airtable Timeline",
   "scripts": {
-    "start": "parcel src/index.html --open"
+    "start": "parcel src/index.html --open",
+     "dev": "parcel src/index.html --open --no-source-maps"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
