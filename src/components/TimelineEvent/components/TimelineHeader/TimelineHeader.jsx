@@ -1,5 +1,5 @@
 import { Typography, Box } from "@mui/material";
-import systemColors from "../../constants/systemColors";
+import systemColors from "../../../../constants/systemColors";
 
 const TimelineHeader = ({ monthlyTicks }) => (
   <Box

@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { useState, useRef, useEffect } from "react";
-import systemColors from "../../constants/systemColors";
-import { getPositionPercent, parseDate } from "../../common/utils/date";
+import systemColors from "../../../../constants/systemColors";
+import { getPositionPercent, parseDate } from "../../../../common/utils/date";
 
 const TimelineItem = ({
   item,

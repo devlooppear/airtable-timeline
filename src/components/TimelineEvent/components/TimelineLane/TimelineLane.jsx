@@ -1,8 +1,8 @@
 import { Box } from "@mui/material";
 import { FiClock, FiCheckCircle, FiFlag } from "react-icons/fi";
-import systemColors from "../../constants/systemColors";
+import systemColors from "../../../../constants/systemColors";
 import TimelineItem from "../TimelineItem/TimelineItem";
-import { getPositionPercent, parseDate } from "../../common/utils/date";
+import { getPositionPercent, parseDate } from "../../../../common/utils/date";
 
 const TimelineLane = ({ lane, timelineStart, timelineDurationDays }) => {
   let prevEndPercent = null;

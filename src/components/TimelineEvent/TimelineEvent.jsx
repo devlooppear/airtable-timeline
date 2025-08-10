@@ -4,8 +4,8 @@ import assignLanes from "../../common/utils/assignLanes";
 import timelineItems from "../../timelineItems";
 import systemColors from "../../constants/systemColors";
 import { daysBetween, generateMonthlyTicks, getDateRange } from "../../common/utils/date";
-import TimelineLane from "../TimelineLane/TimelineLane";
-import TimelineHeader from "../TimelineHeader/TimelineHeader";
+import TimelineLane from "./components/TimelineLane/TimelineLane";
+import TimelineHeader from "./components/TimelineHeader/TimelineHeader";
 
 
 const TimelineEvent = () => {
